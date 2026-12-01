@@ -123,6 +123,20 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class QuarterlyReport(BaseModel):
+    quarter: str
+    total_orders: int
+    total_revenue: float
+    delivered_orders: int
+    avg_order_value: float
+    fulfillment_rate: float
+
+class MonthlyTrend(BaseModel):
+    month: str
+    order_count: int
+    revenue: float
+    delivered_count: int
+
 class RestockingItem(BaseModel):
     item_sku: str
     item_name: str
@@ -337,81 +351,80 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
-@app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+@app.get("/api/reports/quarterly", response_model=List[QuarterlyReport])
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports with optional filtering"""
+    filtered_orders = filter_by_month(apply_filters(orders, warehouse, category, status), month)
+
     quarters = {}
-
-    for order in orders:
-        order_date = order.get('order_date', '')
-        # Determine quarter
-        if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
-            quarter = 'Q1-2025'
-        elif '2025-04' in order_date or '2025-05' in order_date or '2025-06' in order_date:
-            quarter = 'Q2-2025'
-        elif '2025-07' in order_date or '2025-08' in order_date or '2025-09' in order_date:
-            quarter = 'Q3-2025'
-        elif '2025-10' in order_date or '2025-11' in order_date or '2025-12' in order_date:
-            quarter = 'Q4-2025'
-        else:
-            continue
-
-        if quarter not in quarters:
-            quarters[quarter] = {
-                'quarter': quarter,
-                'total_orders': 0,
-                'total_revenue': 0,
-                'delivered_orders': 0,
-                'avg_order_value': 0
-            }
-
-        quarters[quarter]['total_orders'] += 1
-        quarters[quarter]['total_revenue'] += order.get('total_value', 0)
-        if order.get('status') == 'Delivered':
-            quarters[quarter]['delivered_orders'] += 1
-
-    # Calculate averages and fulfillment rate
-    result = []
-    for q, data in quarters.items():
-        if data['total_orders'] > 0:
-            data['avg_order_value'] = round(data['total_revenue'] / data['total_orders'], 2)
-            data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
-        result.append(data)
-
-    # Sort by quarter
-    result.sort(key=lambda x: x['quarter'])
-    return result
-
-@app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
-    months = {}
-
-    for order in orders:
+    for order in filtered_orders:
         order_date = order.get('order_date', '')
         if not order_date:
             continue
 
-        # Extract month (format: YYYY-MM-DD)
-        month = order_date[:7]  # Gets YYYY-MM
+        # Derive the quarter from the date itself (not a fixed year list) so this
+        # report always covers the same orders as the monthly trends
+        quarter = f"Q{(int(order_date[5:7]) - 1) // 3 + 1}-{order_date[:4]}"
+        data = quarters.setdefault(quarter, {'total_orders': 0, 'total_revenue': 0, 'delivered_orders': 0})
 
-        if month not in months:
-            months[month] = {
-                'month': month,
-                'order_count': 0,
-                'revenue': 0,
-                'delivered_count': 0
-            }
-
-        months[month]['order_count'] += 1
-        months[month]['revenue'] += order.get('total_value', 0)
+        data['total_orders'] += 1
+        data['total_revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            months[month]['delivered_count'] += 1
+            data['delivered_orders'] += 1
 
-    # Convert to list and sort
-    result = list(months.values())
-    result.sort(key=lambda x: x['month'])
+    # Sort by (year, quarter): a plain string sort would put Q1-2026 before Q2-2025
+    return [
+        {
+            'quarter': quarter,
+            **data,
+            'total_revenue': round(data['total_revenue'], 2),
+            'avg_order_value': round(data['total_revenue'] / data['total_orders'], 2),
+            'fulfillment_rate': round(data['delivered_orders'] / data['total_orders'] * 100, 1)
+        }
+        for quarter, data in sorted(quarters.items(), key=lambda q: (q[0][3:], q[0][:2]))
+    ]
+
+@app.get("/api/reports/monthly-trends", response_model=List[MonthlyTrend])
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends with optional filtering"""
+    filtered_orders = filter_by_month(apply_filters(orders, warehouse, category, status), month)
+
+    months = {}
+    for order in filtered_orders:
+        order_date = order.get('order_date', '')
+        if not order_date:
+            continue
+
+        key = order_date[:7]  # YYYY-MM
+        data = months.setdefault(key, {'order_count': 0, 'revenue': 0, 'delivered_count': 0})
+        data['order_count'] += 1
+        data['revenue'] += order.get('total_value', 0)
+        if order.get('status') == 'Delivered':
+            data['delivered_count'] += 1
+
+    if not months:
+        return []
+
+    # Filters can leave months with no orders between the first and last match.
+    # Report those as zero so each row's month-over-month change is measured
+    # against the calendar month before it, not the last month that had orders
+    year, number = map(int, min(months).split('-'))
+    last = max(months)
+    result = []
+    while (key := f"{year}-{number:02d}") <= last:
+        data = months.get(key, {'order_count': 0, 'revenue': 0, 'delivered_count': 0})
+        result.append({'month': key, **data, 'revenue': round(data['revenue'], 2)})
+        year, number = (year + 1, 1) if number == 12 else (year, number + 1)
     return result
 
 if __name__ == "__main__":
