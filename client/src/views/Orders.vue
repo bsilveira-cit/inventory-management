@@ -5,6 +5,54 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Outside the loading/error chain below: filters do not apply to restocking
+         orders, so reloading customer orders must not affect this section -->
+    <div v-if="submittedLoaded" class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+      </div>
+      <div v-if="submittedFailed" class="error">{{ t('orders.submitted.loadFailed') }}</div>
+      <p v-else-if="!submittedOrders.length" class="submitted-empty">{{ t('orders.submitted.empty') }}</p>
+      <div v-else class="table-container">
+        <table class="submitted-table">
+          <thead>
+            <tr>
+              <th>{{ t('orders.table.orderNumber') }}</th>
+              <th>{{ t('orders.table.items') }}</th>
+              <th>{{ t('orders.table.status') }}</th>
+              <th>{{ t('orders.table.orderDate') }}</th>
+              <th>{{ t('orders.table.expectedDelivery') }}</th>
+              <th>{{ t('orders.submitted.leadTime') }}</th>
+              <th>{{ t('orders.table.totalValue') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in submittedOrders" :key="order.id">
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.item_sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.item_name) }} ({{ item.item_sku }})</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatMoney(item.unit_cost) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td><span class="badge info">{{ t(`status.${order.status.toLowerCase()}`) }}</span></td>
+              <td>{{ formatDate(order.order_date) }}</td>
+              <td>{{ formatDate(order.expected_delivery) }}</td>
+              <td>{{ t('orders.submitted.days', { days: order.lead_time_days }) }}</td>
+              <td><strong>{{ formatMoney(order.total_value) }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +131,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +144,25 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Restocking orders have their own state so a failure here stays in their section
+    const submittedOrders = ref([])
+    const submittedLoaded = ref(false)
+    const submittedFailed = ref(false)
+
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        console.error('Failed to load submitted orders:', err)
+        submittedFailed.value = true
+      } finally {
+        submittedLoaded.value = true
+      }
+    }
+
+    // Amounts arrive in USD; converts for JPY and keeps cents for USD
+    const formatMoney = (amount) => formatCurrencyWithDecimals(amount, currentCurrency.value, 2)
 
     // Use shared filters
     const {
@@ -154,12 +222,17 @@ export default {
     }
 
     onMounted(loadOrders)
+    onMounted(loadSubmittedOrders)
 
     return {
       t,
       loading,
       error,
       orders,
+      submittedOrders,
+      submittedLoaded,
+      submittedFailed,
+      formatMoney,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -201,6 +274,17 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.submitted-empty {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+/* Expand item lists inline: this table can be a single row, where a floating
+   dropdown would be clipped by the scrolling table container */
+.submitted-table .items-dropdown {
+  position: static;
 }
 
 /* Items details styling */
