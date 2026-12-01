@@ -7,6 +7,7 @@ export default {
     restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    darkMode: 'Dark mode',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },

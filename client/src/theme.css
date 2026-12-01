@@ -1,0 +1,132 @@
+/*
+ * Theme tokens. Light values are the app's original hex colors, so light mode is unchanged.
+ * Tokens are split by role (surface / text / border) because one hex plays several roles
+ * that need different dark values, e.g. #e2e8f0 is both a border and a fill.
+ * Solid accent fills (chart series, buttons, gradients) read well on both and stay literal.
+ * data-theme is set by index.html before first paint and kept in sync by useTheme.js.
+ */
+:root {
+  color-scheme: light;
+
+  --color-surface-subtle: #f8fafc;
+  --color-text: #1e293b;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text-strong: #0f172a;
+  --color-text-muted: #64748b;
+  --color-surface-muted: #f1f5f9;
+  --color-text-link: #2563eb;
+  --color-info-faint: #eff6ff;
+  --color-border-strong: #cbd5e1;
+  --color-text-warning-strong: #ea580c;
+  --color-text-success: #059669;
+  --color-text-danger: #dc2626;
+  --color-text-tertiary: #475569;
+  --color-border-subtle: #f1f5f9;
+  --color-text-secondary: #334155;
+  --color-success-soft: #d1fae5;
+  --color-on-success-soft: #065f46;
+  --color-warning-soft: #fed7aa;
+  --color-on-warning-soft: #92400e;
+  --color-danger-soft: #fecaca;
+  --color-on-danger-soft: #991b1b;
+  --color-info-soft: #dbeafe;
+  --color-on-info-soft: #1e40af;
+  --color-indigo-soft: #e0e7ff;
+  --color-on-indigo-soft: #3730a3;
+  --color-danger-faint: #fef2f2;
+  --color-border-danger: #fecaca;
+  --color-border-warning: #fed7aa;
+  --color-warning-faint: #fffbeb;
+  --color-text-warning: #f59e0b;
+  --color-surface-strong: #e2e8f0;
+  --color-border-blue: #93c5fd;
+  --color-border-violet: #c4b5fd;
+  --color-violet-faint: #f5f3ff;
+  --color-border-green: #86efac;
+  --color-success-faint: #f0fdf4;
+  --color-border-amber: #fcd34d;
+  --color-border-hover: #94a3b8;
+  --color-border-info: #bfdbfe;
+  --color-border-success: #a7f3d0;
+  --color-text-faint: #94a3b8;
+  --color-text-success-bright: #10b981;
+  --color-text-danger-bright: #ef4444;
+  --color-surface-disabled: #cbd5e1;
+  --color-danger-soft-alt: #fee2e2;
+  --color-text-info: #3b82f6;
+  --color-success-soft-alt: #dcfce7;
+  --color-on-success-soft-alt: #166534;
+  --color-warning-soft-alt: #fef3c7;
+  --color-text-success-alt: #16a34a;
+  --color-chart-revenue: #0f172a;
+  --color-bg: #f8fafc;
+  --color-chart-track: #e2e8f0;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface-subtle: #243044;
+  --color-text: #e2e8f0;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-text-strong: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-surface-muted: #2c3a50;
+  --color-text-link: #60a5fa;
+  --color-info-faint: #1d3156;
+  --color-border-strong: #475569;
+  --color-text-warning-strong: #fb923c;
+  --color-text-success: #34d399;
+  --color-text-danger: #f87171;
+  --color-text-tertiary: #b6c2d3;
+  --color-border-subtle: #2c3a50;
+  --color-text-secondary: #d5dde8;
+  --color-success-soft: #064e3b;
+  --color-on-success-soft: #a7f3d0;
+  --color-warning-soft: #5c3310;
+  --color-on-warning-soft: #fde68a;
+  --color-danger-soft: #5f1d1d;
+  --color-on-danger-soft: #fecaca;
+  --color-info-soft: #1e3a6e;
+  --color-on-info-soft: #bfdbfe;
+  --color-indigo-soft: #312e81;
+  --color-on-indigo-soft: #c7d2fe;
+  --color-danger-faint: #38202a;
+  --color-border-danger: #7f1d1d;
+  --color-border-warning: #7c4a14;
+  --color-warning-faint: #33291a;
+  --color-text-warning: #fbbf24;
+  --color-surface-strong: #3d4b63;
+  --color-border-blue: #2563eb;
+  --color-border-violet: #6d28d9;
+  --color-violet-faint: #2c2750;
+  --color-border-green: #166534;
+  --color-success-faint: #132e27;
+  --color-border-amber: #92600e;
+  --color-border-hover: #64748b;
+  --color-border-info: #1e4fa8;
+  --color-border-success: #047857;
+  --color-text-faint: #8291a8;
+  --color-text-success-bright: #34d399;
+  --color-text-danger-bright: #f87171;
+  --color-surface-disabled: #475569;
+  --color-danger-soft-alt: #4c1d1d;
+  --color-text-info: #60a5fa;
+  --color-success-soft-alt: #14532d;
+  --color-on-success-soft-alt: #bbf7d0;
+  --color-warning-soft-alt: #4d3a0b;
+  --color-text-success-alt: #4ade80;
+  --color-chart-revenue: #cbd5e1;
+  --color-bg: #0f172a;
+  --color-chart-track: #334155;
+}
+
+/* Form controls without their own colors would get the browser's neutral gray in dark mode.
+   :where() keeps specificity at zero so any component style still wins. */
+:where(:root[data-theme='dark']) :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  background-color: var(--color-surface);
+  color: var(--color-text-strong);
+  border-color: var(--color-border-strong);
+}
