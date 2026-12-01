@@ -4,6 +4,7 @@ export default {
     overview: 'Overview',
     inventory: 'Inventory',
     orders: 'Orders',
+    restocking: 'Restocking',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
@@ -126,6 +127,45 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders submitted yet.',
+      loadFailed: 'Failed to load submitted orders.',
+      leadTime: 'Delivery Lead Time',
+      days: '{days} days'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommend restock quantities within a budget, based on demand forecasts. Global filters do not apply.',
+    budget: 'Budget',
+    fullRestockCost: 'Full restock cost: {amount}',
+    totalCost: 'Total Cost',
+    remainingBudget: 'Remaining Budget',
+    orderLeadTime: 'Order Lead Time',
+    daysValue: '{days} days',
+    recommendations: 'Recommendations',
+    updating: 'Updating...',
+    partial: 'Partial: {quantity} of {gap}',
+    noItems: 'No items can be restocked with this budget.',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing Order...',
+    orderPlaced: 'Order {orderNumber} submitted.',
+    viewOrders: 'View orders',
+    orderFailed: 'Failed to place the order. Please try again.',
+    loadFailed: 'Failed to load recommendations.',
+    table: {
+      item: 'Item',
+      sku: 'SKU',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
     }
   },
 
@@ -200,6 +240,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
