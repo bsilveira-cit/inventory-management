@@ -7,6 +7,7 @@ export default {
     restocking: '補充発注',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
     darkMode: 'ダークモード',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
@@ -138,6 +139,19 @@ export default {
     }
   },
 
+  // Backlog
+  backlog: {
+    title: 'バックオーダー管理',
+    description: '在庫不足の追跡と解消',
+    loadFailed: 'バックオーダーの読み込みに失敗しました: {message}',
+    highPriority: '優先度：高',
+    mediumPriority: '優先度：中',
+    lowPriority: '優先度：低',
+    totalItems: 'バックオーダー総数',
+    items: 'バックオーダー品目',
+    empty: 'バックオーダーはありません。すべての注文を履行できます。'
+  },
+
   // Restocking
   restocking: {
     title: '補充発注',
@@ -226,6 +240,46 @@ export default {
       change: '変化',
       trend: 'トレンド',
       period: '期間'
+    }
+  },
+
+  // Reports
+  reports: {
+    title: '業績レポート',
+    description: '四半期ごとの業績指標と月次推移を表示',
+    loading: 'レポートを読み込み中...',
+    loadFailed: 'レポートの読み込みに失敗しました。',
+    retry: '再試行',
+    empty: '選択したフィルターに一致する注文はありません。',
+    notAvailable: '該当なし',
+    quarterLabel: '{year}年第{quarter}四半期',
+    monthYear: '{year}年{month}',
+    yearLabel: '{year}年',
+    quarterly: {
+      title: '四半期業績',
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率'
+    },
+    trend: {
+      title: '月次収益推移',
+      tooltip: '{month}: {revenue}'
+    },
+    monthly: {
+      title: '前月比分析',
+      month: '月',
+      orders: '注文数',
+      revenue: '収益',
+      change: '増減額',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総収益',
+      avgMonthlyRevenue: '月平均収益',
+      totalOrders: '総注文数',
+      bestQuarter: '最高業績の四半期'
     }
   },
 
@@ -401,7 +455,11 @@ export default {
     '48V DC Power Supply Unit': '48V DC電源ユニット',
     'USB-C PD 100W Power Supply': 'USB-C PD 100W電源',
     'Battery Backup Power Supply': 'バッテリバックアップ電源',
-    'Adjustable Bench Power Supply': '可変ベンチ電源'
+    'Adjustable Bench Power Supply': '可変ベンチ電源',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Electric Motor 5HP': '電動モーター 5HP',
+    'Pressure Relief Valve': '圧力逃し弁',
+    'Industrial Widget Type A': '産業用ウィジェット タイプA'
   },
 
   // Customer Names
