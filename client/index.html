@@ -4,6 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Factory Inventory Management System</title>
+  <!-- Runs before first paint to avoid a flash of light theme. Keep the key and
+       fallback logic in sync with src/composables/useTheme.js -->
+  <script>
+    (function () {
+      var theme = null
+      try { theme = localStorage.getItem('app-theme') } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      }
+      document.documentElement.setAttribute('data-theme', theme)
+    })()
+  </script>
+  <!-- The app stylesheet arrives with the JS bundle, so paint the dark canvas here -->
+  <style>
+    html[data-theme='dark'] { color-scheme: dark; background: #0f172a; }
+  </style>
 </head>
 <body>
   <div id="app"></div>
